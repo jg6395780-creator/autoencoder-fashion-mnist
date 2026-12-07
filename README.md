@@ -15,7 +15,7 @@ Abre http://127.0.0.1:8000/docs, despliega POST /predict, pulsa “Try it out”
 
     curl.exe -F "imagen=@ejemplos/0_ruido.png" http://127.0.0.1:8000/predict -o resultado.png
 
-Acepta PNG o JPEG de hasta 2 MB y cuatro millones de píxeles. Convierte a gris, ajusta a 28 × 28, aplana y normaliza dividiendo por 255. La inferencia usa CPU y ONNX Runtime. La API no agrega ruido ni guarda las imágenes. Las imágenes limpias de ejemplos sirven para comparar.
+Acepta PNG o JPEG de hasta 10 MB y 16 millones de píxeles. Convierte a gris, ajusta a 28 × 28, aplana y normaliza dividiendo por 255. La inferencia usa CPU y ONNX Runtime. La API no agrega ruido ni guarda las imágenes. Las imágenes limpias de ejemplos sirven para comparar.
 
 ## Publicar en Render
 
