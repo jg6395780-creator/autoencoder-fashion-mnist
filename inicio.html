@@ -1,0 +1,21 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reconocer una prenda</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#153632;font:17px/1.5 "Segoe UI",sans-serif}main{max-width:780px;margin:6vh auto;padding:24px}h1{font:600 clamp(30px,5vw,48px)/1.12 Georgia,serif;margin:0 0 14px}form,section{background:white;border:1px solid #c8d7d2;border-radius:12px;padding:22px;margin:16px 0}label{display:block;font-weight:650}input{display:block;margin:12px 0;max-width:100%}button{background:#165c50;color:white;font:inherit;border:0;border-radius:6px;padding:9px 20px;cursor:pointer}button:disabled{opacity:.6}figure{margin:0}figcaption{margin-bottom:8px}.fotos{display:grid;grid-template-columns:1fr 1fr;gap:15px}img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#f3f4f3}.pixel{image-rendering:pixelated}h2{margin-top:0}a{color:#165c50}small{display:block}#estado:empty{display:none}
+</style><main><h1>Reconocer una prenda</h1><p>Sube una foto de una sola prenda para ver qué clase predice el modelo y cómo reconstruye su silueta.</p>
+<form id="form"><label for="archivo">Foto de la prenda</label><small>PNG, JPG o WebP · Hasta 10 MB y 16 megapíxeles</small><input id="archivo" required type="file" accept="image/*"><button id="enviar">Analizar prenda</button><p id="estado" role="status"></p></form>
+<section id="resultado" hidden><small>Predicción del modelo</small><h2 id="clase"></h2><div class="fotos"><figure><figcaption>Tu foto</figcaption><img id="original" alt="Foto que subiste"></figure><figure><figcaption>Reconstrucción</figcaption><img class="pixel" id="salida" alt="Reconstrucción del autoencoder ampliada"></figure></div><p>El modelo aprendió con prendas de Fashion-MNIST en escala de grises. La reconstrucción tiene 28 × 28 píxeles. La predicción puede variar con el fondo y la posición de la prenda.</p></section>
+<a href="/docs">Documentación de la API</a></main><script>
+const el=id=>document.getElementById(id);
+let preview;
+el('archivo').onchange=()=>{el('resultado').hidden=true;el('estado').textContent=''};
+el('form').onsubmit=async event=>{
+ event.preventDefault();const file=el('archivo').files[0];if(!file)return;
+ el('enviar').disabled=true;el('archivo').disabled=true;el('resultado').hidden=true;el('estado').textContent='Analizando la imagen…';
+ try{const body=new FormData();body.append('imagen',file);const r=await fetch('/analizar',{method:'POST',body});
+ if(!r.ok){const error=await r.json().catch(()=>({}));throw Error(typeof error.detail==='string'?error.detail:'No se pudo analizar la foto. Inténtalo de nuevo.')}
+ const d=await r.json();if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(file);
+ el('original').src=preview;el('salida').src=d.reconstruccion;el('clase').textContent=d.prenda+' · Clase '+d.clase;
+ el('resultado').hidden=false;el('estado').textContent='';
+ }catch(e){el('estado').textContent=e.message}finally{el('enviar').disabled=false;el('archivo').disabled=false}
+};
+</script></html>
